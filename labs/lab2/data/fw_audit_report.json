@@ -1,0 +1,213 @@
+{
+  "generated_at": "2026-10-14T23:17:55.020477+00:00",
+  "summary": {
+    "rules_parsed": 14,
+    "valid_rules": 0,
+    "invalid_rules": 14,
+    "duplicates": 0,
+    "conflicts": 0,
+    "high_risks": 0
+  },
+  "cleaned_rules": [],
+  "invalid_rules": [
+    {
+      "row": 1,
+      "rule": {
+        "id": 1,
+        "source": "10.0.0.0/8",
+        "destination": "192.168.10.10",
+        "port": "443",
+        "action": "ALLOW"
+      },
+      "errors": [
+        "invalid source IP/subnet: 10.0.0.0/8",
+        "invalid destination IP: 192.168.10.10"
+      ]
+    },
+    {
+      "row": 2,
+      "rule": {
+        "id": 2,
+        "source": "10.0.0.0/8",
+        "destination": "192.168.10.10",
+        "port": "443",
+        "action": "ALLOW"
+      },
+      "errors": [
+        "invalid source IP/subnet: 10.0.0.0/8",
+        "invalid destination IP: 192.168.10.10"
+      ]
+    },
+    {
+      "row": 3,
+      "rule": {
+        "id": 3,
+        "source": "10.0.0.0/8",
+        "destination": "192.168.10.10",
+        "port": "443",
+        "action": "DENY"
+      },
+      "errors": [
+        "invalid source IP/subnet: 10.0.0.0/8",
+        "invalid destination IP: 192.168.10.10"
+      ]
+    },
+    {
+      "row": 4,
+      "rule": {
+        "id": 4,
+        "source": "0.0.0.0/0",
+        "destination": "192.168.10.20",
+        "port": "22",
+        "action": "ALLOW"
+      },
+      "errors": [
+        "invalid source IP/subnet: 0.0.0.0/0",
+        "invalid destination IP: 192.168.10.20"
+      ]
+    },
+    {
+      "row": 5,
+      "rule": {
+        "id": 5,
+        "source": "192.168.1.0/24",
+        "destination": "10.10.0.5",
+        "port": "ANY",
+        "action": "ALLOW"
+      },
+      "errors": [
+        "invalid source IP/subnet: 192.168.1.0/24",
+        "invalid destination IP: 10.10.0.5"
+      ]
+    },
+    {
+      "row": 6,
+      "rule": {
+        "id": 6,
+        "source": "172.16.5.10",
+        "destination": "10.10.0.10",
+        "port": "53",
+        "action": "ALLOW"
+      },
+      "errors": [
+        "invalid source IP/subnet: 172.16.5.10",
+        "invalid destination IP: 10.10.0.10"
+      ]
+    },
+    {
+      "row": 7,
+      "rule": {
+        "id": 7,
+        "source": "172.16.5.10",
+        "destination": "10.10.0.10",
+        "port": "53",
+        "action": "DENY"
+      },
+      "errors": [
+        "invalid source IP/subnet: 172.16.5.10",
+        "invalid destination IP: 10.10.0.10"
+      ]
+    },
+    {
+      "row": 8,
+      "rule": {
+        "id": 8,
+        "source": "999.10.1.1",
+        "destination": "10.10.0.11",
+        "port": "80",
+        "action": "ALLOW"
+      },
+      "errors": [
+        "invalid source IP/subnet: 999.10.1.1",
+        "invalid destination IP: 10.10.0.11"
+      ]
+    },
+    {
+      "row": 9,
+      "rule": {
+        "id": 9,
+        "source": "192.168.2.0/33",
+        "destination": "10.10.0.12",
+        "port": "443",
+        "action": "DENY"
+      },
+      "errors": [
+        "invalid source IP/subnet: 192.168.2.0/33",
+        "invalid destination IP: 10.10.0.12"
+      ]
+    },
+    {
+      "row": 10,
+      "rule": {
+        "id": 10,
+        "source": "192.168.3.15",
+        "destination": "300.1.1.1",
+        "port": "25",
+        "action": "ALLOW"
+      },
+      "errors": [
+        "invalid destination IP: 300.1.1.1"
+      ]
+    },
+    {
+      "row": 11,
+      "rule": {
+        "id": 11,
+        "source": "203.0.113.0/24",
+        "destination": "192.168.10.50",
+        "port": "3389",
+        "action": "DENY"
+      },
+      "errors": [
+        "invalid source IP/subnet: 203.0.113.0/24",
+        "invalid destination IP: 192.168.10.50"
+      ]
+    },
+    {
+      "row": 12,
+      "rule": {
+        "id": 12,
+        "source": "198.51.100.7",
+        "destination": "192.168.10.51",
+        "port": "8080",
+        "action": "ALLOW"
+      },
+      "errors": [
+        "invalid source IP/subnet: 198.51.100.7",
+        "invalid destination IP: 192.168.10.51"
+      ]
+    },
+    {
+      "row": 13,
+      "rule": {
+        "id": 13,
+        "source": "0.0.0.0/0",
+        "destination": "192.168.10.99",
+        "port": "ANY",
+        "action": "ALLOW"
+      },
+      "errors": [
+        "invalid source IP/subnet: 0.0.0.0/0",
+        "invalid destination IP: 192.168.10.99"
+      ]
+    },
+    {
+      "row": 14,
+      "rule": {
+        "id": 14,
+        "source": "10.20.30.40",
+        "destination": "192.168.50.1",
+        "port": "22",
+        "action": "BLOCK"
+      },
+      "errors": [
+        "invalid source IP/subnet: 10.20.30.40",
+        "invalid destination IP: 192.168.50.1",
+        "invalid action: BLOCK; expected ALLOW or DENY"
+      ]
+    }
+  ],
+  "duplicates": [],
+  "conflicts": [],
+  "high_risk_rules": []
+}

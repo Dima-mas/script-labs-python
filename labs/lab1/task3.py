@@ -44,8 +44,8 @@
         try...except із обробкою винятків: FileNotFoundError, PermissionError,
         IOError, ValidationError та ValueError.
     8. Організуйте весь запуск через головну функцію main()."""
-    
-# алгоритм хешування: sha1, мінімальна довжина пароля: 8    
+
+# алгоритм хешування: sha1, мінімальна довжина пароля: 8
 import csv
 import hashlib
 import json
@@ -54,7 +54,7 @@ import sys
 from datetime import UTC, datetime
 from functools import wraps
 
-sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), '../../')))
+sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), "../../")))
 from shared.student import VARIANT_NUMBER
 
 data_dir = "labs/lab1/data"
@@ -75,15 +75,15 @@ users_to_register = (
 )
 
 
-   
-    
-def generate_hash(password: str, salt: str="00000") -> str:
+def generate_hash(password: str, salt: str = "00000") -> str:
     if password is None or password == "":
         raise ValueError("Password is empty")
     if salt is None or salt == "":
         raise ValueError("Salt is empty")
     if len(password) < password_min_length:
-        raise ValidationError(f"Password should have at least {password_min_length} symbols.")
+        raise ValidationError(
+            f"Password should have at least {password_min_length} symbols."
+        )
 
     data = password + salt
     hash_value = hashlib.sha1(data.encode("utf-8")).hexdigest()
@@ -91,20 +91,18 @@ def generate_hash(password: str, salt: str="00000") -> str:
     return hash_value
 
 
-
 def create_user(username: str, password: str):
     if not username:
         raise ValueError("Empty login")
-    
+
     hash_value = generate_hash(password, salt)
     return username, hash_value
 
 
-
-def create_users(users_list:list[tuple]):
+def create_users(users_list: list[tuple]):
     location = "create_users"
     try:
-        with open(data_dir+"/users.csv", "w", newline="", encoding="utf-8") as file:
+        with open(data_dir + "/users.csv", "w", newline="", encoding="utf-8") as file:
             writer = csv.writer(file)
 
             for username, password in users_list:
@@ -127,15 +125,12 @@ def read_user_csv():
     location = "read_user_csv"
     users_db = []
     try:
-        with open(data_dir+"/users.csv", "r", newline="", encoding="utf-8") as file:
+        with open(data_dir + "/users.csv", "r", newline="", encoding="utf-8") as file:
             reader = csv.reader(file)
             for row in reader:
                 if len(row) == 2:
                     username, password_hash = row
-                    users_db.append({
-                        "username": username,
-                        "hash": password_hash
-                        })
+                    users_db.append({"username": username, "hash": password_hash})
     except FileNotFoundError as e:
         handle_error(location, e)
     except PermissionError as e:
@@ -144,34 +139,32 @@ def read_user_csv():
         handle_error(location, e)
 
     return users_db
-        
 
 
 def write_login_attempt(event):
     location = "write_login_attempt"
     try:
         logs = []
-        if os.path.isfile(data_dir+"/log.json"):
+        if os.path.isfile(data_dir + "/log.json"):
             try:
-                with open(data_dir+"/log.json", "r", encoding="utf-8") as file:
+                with open(data_dir + "/log.json", "r", encoding="utf-8") as file:
                     logs = json.load(file)
                     if not isinstance(logs, list):
                         logs = []
             except json.JSONDecodeError:
                 print("log.json couldn't be decoded correctly")
                 logs = []
-                
+
         logs.append(event)
-        with open(data_dir+"/log.json", "w", encoding="utf-8") as file:
+        with open(data_dir + "/log.json", "w", encoding="utf-8") as file:
             json.dump(logs, file, ensure_ascii=False, indent=4)
-            
+
     except FileNotFoundError as e:
         handle_error(location, e)
     except PermissionError as e:
         handle_error(location, e)
     except OSError as e:
         handle_error(location, e)
-
 
 
 def log_event(function):
@@ -183,43 +176,40 @@ def log_event(function):
             username = args[0]
         elif "username" in kwargs:
             username = kwargs["username"]
-            
+
         result = "failure"
         try:
             success = function(*args, **kwargs)
             if success:
                 result = "success"
             return success
-        
+
         except (ValueError, ValidationError):
             result = "failure"
-            
+
         finally:
             utc = datetime.now(UTC)
             event = {
                 "event": "login",
                 "user": username,
                 "result": result,
-                "timestamp": datetime.now(utc.tzinfo)
-                .strftime("%Y-%m-%d %H:%M:%S"),
+                "timestamp": datetime.now(utc.tzinfo).strftime("%Y-%m-%d %H:%M:%S"),
                 "args": [],
-                "kwargs": {}
-                }
+                "kwargs": {},
+            }
             write_login_attempt(event)
-            
+
     return record
 
 
-     
-def handle_error(location:str, exception):
+def handle_error(location: str, exception):
     print(f"(handled at {location}) {type(exception).__name__}")
-
 
 
 @log_event
 def login(username: str, password: str) -> bool:
     location = "login"
-    
+
     if username is None or username == "":
         raise ValueError("Username is empty")
     if password is None or password == "":
@@ -250,10 +240,8 @@ def login(username: str, password: str) -> bool:
         return False
 
 
-
 class ValidationError(Exception):
     pass
-
 
 
 def execute():
@@ -264,28 +252,26 @@ def execute():
         create_users(users_to_register)
         print("Users db created✅")
 
-
         print("Reading users db...")
         read_user_csv()
         print("User db read succesfully✅")
 
-
         print("Logging in...")
-        
+
         print("Succesful try:")
         result = login("Ddimcho", "dumbpassword")
         if result:
             print("Ddimcho: Logged in succesfully")
         else:
             print("Ddimcho: Login failed")
-            
+
         print("Failed try:")
         result = login("Ddimcho2", "dumbpassword(not correct obviously)")
         if result:
             print("Ddimcho2: Logged in succesfully")
         else:
             print("Ddimcho2: Login failed")
-            
+
         print("\n\n-----------------------------------------------------------\n")
         print(f"Users table:\n{'№':<5}{'Логін':<20}{'SHA-1 хеш':<40}")
         for number, user in enumerate(read_user_csv(), start=1):
