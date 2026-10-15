@@ -31,7 +31,7 @@ def demo():
     account = UserAccount(user, auditlog=audit)
 
     print(
-        "\\nSuccessful login:",
+        "\nSuccessful login:",
         account.login("olena", "SafeDemoPassword123!", "127.0.0.1"),
     )
     print("Authenticated:", account.is_authenticated())
@@ -39,7 +39,7 @@ def demo():
     print("Failed login:", account.login("olena", "wrong-password", "127.0.0.1"))
     print("Still authenticated:", account.is_authenticated())
 
-    print("\\nEmail before:", user.email)
+    print("\nEmail before:", user.email)
     try:
         user.email = "invalid-email"
     except ValueError as e:
@@ -49,13 +49,13 @@ def demo():
 
     # Штучно встановлюємо давню активність, щоб продемонструвати таймаут.
     account.session.last_activity = datetime.now(timezone.utc) - timedelta(seconds=901)
-    print("\\nAuthenticated after timeout:", account.is_authenticated())
+    print("\nAuthenticated after timeout:", account.is_authenticated())
 
     print("Login again:", account.login("olena", "SafeDemoPassword123!", "127.0.0.1"))
     account.logout()
     print("Authenticated after logout:", account.is_authenticated())
 
-    print("\\nAudit log:")
+    print("\nAudit log:")
     account.auditlog.show_all()
 
 
@@ -64,10 +64,10 @@ def analysis():
     configure_logging(args.log_level)
     try:
         return audit_rules(args.rules_file, args.output, args.check_conflicts)
-    except (OSError, ValueError, ) as e:
+    except json.JSONDecodeError as e:
         logger.error("%s", e)
         return 2
-    except json.JSONDecodeError as e:
+    except (OSError, ValueError) as e:
         logger.error("%s", e)
         return 2
         

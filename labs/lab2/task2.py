@@ -61,18 +61,22 @@ def load_rules(file_path):
         raise FileNotFoundError(f"Rules file not found: {path}")
     logger.info(f"Parsing firewall rules from {path}...")
     
-    if path.suffix.lower() == ".json":
-        with path.open(encoding="utf-8") as file:
-            data = json.load(file)
-        if not isinstance(data, list) or not all(isinstance(x, dict) for x in data):
-            raise ValueError("JSON must contain a list of rule objects")
-        return data
-    
-    if path.suffix.lower() == ".csv":
-        with path.open(encoding="utf-8-sig", newline="") as file:
-            return list(csv.DictReader(file))
-        
-    raise ValueError("Unsupported format: use .json or .csv")
+    try:
+        if path.suffix.lower() == ".json":
+            with path.open(encoding="utf-8") as file:
+                data = json.load(file)
+            if not isinstance(data, list) or not all(isinstance(x, dict) for x in data):
+                raise ValueError("JSON must contain a list of rule objects")
+            return data
+
+        if path.suffix.lower() == ".csv":
+            with path.open(encoding="utf-8-sig", newline="") as file:
+                return list(csv.DictReader(file))
+        raise ValueError("Unsupported format: use .json or .csv")
+    except PermissionError as e:
+        logger.error("%s", e)
+    except FileNotFoundError as e:
+        logger.error("%s", e)    
 
 
 def validate_ip(value, allow_any=False):
@@ -181,11 +185,18 @@ def write_report(output, parsed_count, valid, invalid, duplicates, conflicts, ri
         "high_risk_rules": [
             {"rule_id": rule.id, "reason": reason} for rule, reason in risks],
         }
-    path = Path(output)
-    path.parent.mkdir(parents=True, exist_ok=True)
-    with path.open("w", encoding="utf-8") as file:
-        json.dump(report, file, ensure_ascii=False, indent=2)
-        file.write("\n")
+    try:
+        path = Path(output)
+        path.parent.mkdir(parents=True, exist_ok=True)
+        with path.open("w", encoding="utf-8") as file:
+            json.dump(report, file, ensure_ascii=False, indent=2)
+            file.write("\n")
+    except PermissionError as e:
+        logger.error("%s", e)
+    except FileNotFoundError as e:
+        logger.error("%s", e)
+        
+    
 
 
 def audit_rules(rules_file, output, check_conflicts=False):
@@ -251,8 +262,14 @@ def main():
     configure_logging(args.log_level)
     try:
         return audit_rules(args.rules_file, args.output, args.check_conflicts)
-    except (OSError, ValueError, json.JSONDecodeError) as exc:
-        logger.error("%s", exc)
+    except json.JSONDecodeError as e:
+        logger.error("%s", e)
+        return 2
+    except OSError as e:
+        logger.error("%s", e)
+        return 2
+    except ValueError as e:
+        logger.error("%s", e)
         return 2
 
 if __name__ == "__main__":
