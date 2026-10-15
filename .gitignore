@@ -219,4 +219,8 @@ __marimo__/
 
 
 # files with sensitive data
-data/
+labs/lab1/data
+labs/lab2/data
+labs/lab3/data
+labs/lab4/data
+labs/lab5/data
