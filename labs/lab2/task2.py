@@ -104,6 +104,7 @@ def normalize_rule(raw):
             errors.append(f"missing or empty field: {field}")
     if errors:
         return None, errors
+    
     source, destination = str(raw["source"]).strip(), str(raw["destination"]).strip()
     port, action = str(raw["port"]).strip().upper(), str(raw["action"]).strip().upper()
     if not validate_ip(source, allow_any=True):
