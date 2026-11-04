@@ -2,7 +2,7 @@
 
 import os
 import sys
-from datetime import datetime, timedelta, timezone
+from datetime import datetime, timedelta
 
 sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), "../../")))
 from labs.lab2.task1 import Admin, AuditLog, User, UserAccount
@@ -48,8 +48,9 @@ def demo():
     print("Email after:", user.email)
 
     # Штучно встановлюємо давню активність, щоб продемонструвати таймаут.
-    account.session.last_activity = datetime.now(timezone.utc) - timedelta(seconds=901)
-    print("\nAuthenticated after timeout:", account.is_authenticated())
+    if account.session:
+        account.session.last_activity = datetime.now(UTC) - timedelta(seconds=901)
+        print("\nAuthenticated after timeout:", account.is_authenticated())
 
     print("Login again:", account.login("olena", "SafeDemoPassword123!", "127.0.0.1"))
     account.logout()
@@ -70,7 +71,6 @@ def analysis():
     except (OSError, ValueError) as e:
         logger.error("%s", e)
         return 2
-        
 
 
 if __name__ == "__main__":

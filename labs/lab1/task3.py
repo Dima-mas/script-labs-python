@@ -99,7 +99,7 @@ def create_user(username: str, password: str):
     return username, hash_value
 
 
-def create_users(users_list: list[tuple]):
+def create_users(users_list: list | tuple):
     location = "create_users"
     try:
         with open(data_dir + "/users.csv", "w", newline="", encoding="utf-8") as file:

@@ -1,6 +1,6 @@
 import re
 from dataclasses import dataclass
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 from hashlib import pbkdf2_hmac as hashing
 from hmac import compare_digest
 from os import urandom as r_salt
@@ -67,8 +67,14 @@ class User:
 
 
 class Admin(User):
-    def __init__(self, username: str, email: str, role: str, active: bool,
-        permissions: list | tuple | set | None = None):
+    def __init__(
+        self,
+        username: str,
+        email: str,
+        role: str,
+        active: bool,
+        permissions: list | tuple | set | None = None,
+    ):
         super().__init__(username, email, role, active)
         self.permissions = set() if not permissions else set(permissions)
 
@@ -86,22 +92,23 @@ class Admin(User):
 
 
 class Session:
-    def __init__(self, ip: str,
+    def __init__(
+        self,
+        ip: str,
         login_time: datetime | None = None,
-        last_activity: datetime | None = None):
+        last_activity: datetime | None = None,
+    ):
         self.ip = ip
-        self.login_time = login_time if login_time else datetime.now(timezone.utc)
+        self.login_time = login_time if login_time else datetime.now(UTC)
         self.last_activity = last_activity if last_activity else self.login_time
 
     def touch(self):
-        self.last_activity = datetime.now(timezone.utc)
+        self.last_activity = datetime.now(UTC)
 
     def is_active(self, timeout_sec: int) -> bool:
         if timeout_sec <= 0:
             raise ValueError("timeout_sec must be positive")
-        return datetime.now(timezone.utc) - self.last_activity < timedelta(
-            seconds=timeout_sec
-        )
+        return datetime.now(UTC) - self.last_activity < timedelta(seconds=timeout_sec)
 
 
 @dataclass(frozen=True)
@@ -119,7 +126,9 @@ class AuditLog:
         self.logs = []
 
     def add_log(self, username, action):
-        self.logs.append(Record(timestamp=datetime.now(timezone.utc), username=username, action=action))
+        self.logs.append(
+            Record(timestamp=datetime.now(UTC), username=username, action=action)
+        )
 
     def show_all(self):
         all = ""
@@ -131,7 +140,12 @@ class AuditLog:
 class UserAccount:
     SESSION_TIMEOUT_SEC = 900
 
-    def __init__(self, user: User, session: Session = None, auditlog: AuditLog = None):
+    def __init__(
+        self,
+        user: User,
+        session: Session | None = None,
+        auditlog: AuditLog | None = None,
+    ):
         self.user = user
         self.session = session
         self.auditlog = auditlog if auditlog else AuditLog()
@@ -144,9 +158,7 @@ class UserAccount:
             self.auditlog.add_log(username, "login_failure")
             return False
 
-        self.session = Session(
-            ip, datetime.now(timezone.utc), datetime.now(timezone.utc)
-        )
+        self.session = Session(ip, datetime.now(UTC), datetime.now(UTC))
         self.session.touch()
         self.auditlog.add_log(username, "login_success")
         return True

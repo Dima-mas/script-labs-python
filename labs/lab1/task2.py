@@ -70,7 +70,7 @@ security_levels = ("Unrestricted", "Limited", "Sensitive", "Classified")
 blocked_users = {"temp_worker", "fired_employee", "compromised_acc"}
 
 
-def check_accesses(resources: tuple, users: dict) -> dict[str:dict]:
+def check_accesses(resources: list[tuple], users: dict) -> dict[str, dict]:
     access_dict = {user: {} for user in users}
     for user in users:
         if not user in users:
