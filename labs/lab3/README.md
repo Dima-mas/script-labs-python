@@ -96,18 +96,13 @@ curl http://127.0.0.1:8000/records
 ```
 Фільтрація записів за значеннями атрибутів:
 ```bash
-curl "http://127.0.0.1:8000/records?category_id=1&status=new&min_value=8&limit=10&offset=0"
+curl "http://127.0.0.1:8000/records?category_id=1&status=new&min_value=8&limit=10&offset=3"
 ```
 `limit` - кількість відображених елементів, `offset` - id початкового елементу
 
 Отримати запис за ідентифікатором:
 ```bash
 curl http://127.0.0.1:8000/records/1
-```
-
-Пошук за фрагментом назви:
-```bash
-curl "http://127.0.0.1:8000/records?q=Знахідка"
 ```
 
 Створити запис:

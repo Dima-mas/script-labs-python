@@ -33,7 +33,6 @@ def get_category_by_id(category_id: int) -> dict[str, Any] | None:
 
 
 def create_category(name: str) -> dict[str, Any]:
-    """Створити категорію та повернути її."""
     with closing(get_connection()) as connection:
         cursor = connection.execute(
             """
@@ -56,7 +55,6 @@ def create_category(name: str) -> dict[str, Any]:
 
 
 def delete_category(category_id: int) -> bool:
-    """Видалити категорію. Повернути False, якщо її не існує."""
     with closing(get_connection()) as connection:
         cursor = connection.execute(
             """
