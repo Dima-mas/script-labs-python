@@ -1,7 +1,5 @@
-
 import math
 from typing import Any
-
 
 PARAMETERS = {"threshold": 7.0, "field": "privilegesRequired", "expected": "NONE"}
 
@@ -25,7 +23,7 @@ def extract_record(payload: Any, cve_id: str) -> dict | None:
     checks NVD responce and returns internal log, or None if no CVE is found
     """
     if not isinstance(payload, dict):
-        raise ValueError("Responce must be json object")
+        raise TypeError("Responce must be json object")
 
     if "vulnerabilities" not in payload:
         raise ValueError("vulnerabilities field absent from responce")
@@ -39,7 +37,7 @@ def extract_record(payload: Any, cve_id: str) -> dict | None:
 
     item = vulnerabilities[0]
     if not isinstance(item, dict):
-        raise ValueError("vulnerabilities field must be an object")
+        raise TypeError("vulnerabilities field must be an object")
 
     if "cve" not in item or not isinstance(item["cve"], dict):
         raise ValueError("Поле cve має бути об'єктом.")
@@ -59,7 +57,7 @@ def extract_record(payload: Any, cve_id: str) -> dict | None:
 
         for entry in descriptions:
             if not isinstance(entry, dict):
-                raise ValueError("descriptions field must be an object")
+                raise TypeError("descriptions field must be an object")
 
             if "lang" not in entry or not isinstance(entry["lang"], str):
                 raise ValueError("lang field in description must be a string")
@@ -67,10 +65,13 @@ def extract_record(payload: Any, cve_id: str) -> dict | None:
             if "value" not in entry or not isinstance(entry["value"], str):
                 raise ValueError("value field in description must be a string")
 
-            if entry["lang"].lower() == "en" and entry["value"].strip():
-                if description is None:
-                    description = entry["value"]
-    
+            if (
+                entry["lang"].lower() == "en"
+                and entry["value"].strip()
+                and description is None
+            ):
+                description = entry["value"]
+
     record = {
         "description": description,
         "vulnerability_status": vulnerability_status,
@@ -86,21 +87,21 @@ def extract_record(payload: Any, cve_id: str) -> dict | None:
 
     metrics = cve.get("metrics", {})
     if not isinstance(metrics, dict):
-        raise ValueError("metrics field must be an object")
+        raise TypeError("metrics field must be an object")
 
     if "cvssMetricV31" not in metrics:
         return record
 
     cvss_metrics = metrics["cvssMetricV31"]
     if not isinstance(cvss_metrics, list):
-        raise ValueError("cvssMetricV31 field must be a list")
+        raise TypeError("cvssMetricV31 field must be a list")
 
     if not cvss_metrics:
         return record
 
     for metric in cvss_metrics:
         if not isinstance(metric, dict):
-            raise ValueError("cvssMetricV31 field must be an object")
+            raise TypeError("cvssMetricV31 field must be an object")
 
     selected = next(
         (metric for metric in cvss_metrics if metric.get("type") == "Primary"),
@@ -151,7 +152,7 @@ def build_report(
 ) -> dict:
     """Building the summary compatible with json file"""
     if isinstance(variant, bool) or not isinstance(variant, int):
-        raise ValueError("Variant must be an int")
+        raise TypeError("Variant must be an int")
 
     rule = PARAMETERS.copy()
 

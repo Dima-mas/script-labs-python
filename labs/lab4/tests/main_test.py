@@ -1,4 +1,3 @@
-
 import json
 
 import pytest
@@ -49,7 +48,6 @@ def test_main_local_input(monkeypatch, tmp_path, capsys):
     def fake_extract_record(received_payload, cve_id):
         assert received_payload == payload
         assert cve_id == "CVE-2099-10001"
-        return None
 
     def fake_build_report(record, cve_id, variant):
         assert record is None
@@ -76,12 +74,14 @@ def test_main_local_input(monkeypatch, tmp_path, capsys):
         fail_fetch_response,
     )
 
-    result = main_module.main([
-        "--cve",
-        "CVE-2099-10001",
-        "--input",
-        str(file_path),
-    ])
+    result = main_module.main(
+        [
+            "--cve",
+            "CVE-2099-10001",
+            "--input",
+            str(file_path),
+        ]
+    )
 
     captured = capsys.readouterr()
 
@@ -153,12 +153,14 @@ def test_main_missing_input_file(tmp_path, capsys):
     """Tests the handling in case of missing input file"""
     file_path = tmp_path / "missing.json"
 
-    result = main_module.main([
-        "--cve",
-        "CVE-2099-10001",
-        "--input",
-        str(file_path),
-    ])
+    result = main_module.main(
+        [
+            "--cve",
+            "CVE-2099-10001",
+            "--input",
+            str(file_path),
+        ]
+    )
 
     captured = capsys.readouterr()
 
@@ -172,12 +174,14 @@ def test_main_invalid_json_file(tmp_path, capsys):
     file_path = tmp_path / "invalid.json"
     file_path.write_text("{invalid json}", encoding="utf-8")
 
-    result = main_module.main([
-        "--cve",
-        "CVE-2099-10001",
-        "--input",
-        str(file_path),
-    ])
+    result = main_module.main(
+        [
+            "--cve",
+            "CVE-2099-10001",
+            "--input",
+            str(file_path),
+        ]
+    )
 
     captured = capsys.readouterr()
 

@@ -1,4 +1,3 @@
-
 import argparse
 import json
 import re
@@ -6,11 +5,9 @@ import sys
 from pathlib import Path
 from typing import Any
 
-from shared.student import VARIANT_NUMBER
-
 from labs.lab4 import api_client
 from labs.lab4.analysis import build_report, extract_record
-
+from shared.student import VARIANT_NUMBER
 
 CVE_PATTERN = re.compile(r"CVE-[0-9]{4}-[0-9]{4,}")
 
@@ -24,9 +21,7 @@ def load_response(path: str | Path) -> Any:
 
 def main(argv: list[str] | None = None) -> int:
     """CLI argument handling and forming a json responce"""
-    parser = argparse.ArgumentParser(
-        description="CVE analysis according to NVD data"
-    )
+    parser = argparse.ArgumentParser(description="CVE analysis according to NVD data")
     parser.add_argument(
         "--cve",
         required=True,

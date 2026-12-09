@@ -1,34 +1,30 @@
-
 import pytest
 
 from labs.lab4 import analysis
-
 
 CVE_ID = "CVE-2099-10001"
 
 
 def make_payload(
-    score=7.0,
-    privileges="NONE",
-    status:str|None="Analyzed",
-    metrics=None):
+    score=7.0, privileges="NONE", status: str | None = "Analyzed", metrics=None
+):
     if metrics is None:
-        metrics = [{
+        metrics = [
+            {
                 "type": "Primary",
                 "source": "test-source",
                 "cvssData": {
                     "version": "3.1",
                     "vectorString": "CVSS:3.1/AV:N/PR:N",
                     "baseScore": score,
-                    "privilegesRequired": privileges
-                    }
-                }]
+                    "privilegesRequired": privileges,
+                },
+            }
+        ]
 
     cve = {
         "id": CVE_ID,
-        "descriptions": [
-            {"lang": "en", "value": "Test vulnerability"}
-        ],
+        "descriptions": [{"lang": "en", "value": "Test vulnerability"}],
         "metrics": {"cvssMetricV31": metrics},
     }
 
@@ -43,11 +39,9 @@ def analyze_payload(payload):
     return analysis.build_report(record, CVE_ID, 3)
 
 
-@pytest.mark.parametrize(("score", "expected"),
-                         [(6.9, "other"),
-                          (7.0, "review"),
-                          (7.1, "review")])
-
+@pytest.mark.parametrize(
+    ("score", "expected"), [(6.9, "other"), (7.0, "review"), (7.1, "review")]
+)
 def test_score_threshold(score, expected):
     report = analyze_payload(make_payload(score=score))
     assert report["decision"] == expected
@@ -96,10 +90,9 @@ def test_missing_cvss_metrics():
 
 def test_missing_variant_field():
     payload = make_payload()
-    cvss_data = (
-        payload["vulnerabilities"][0]["cve"]["metrics"]
-        ["cvssMetricV31"][0]["cvssData"]
-    )
+    cvss_data = payload["vulnerabilities"][0]["cve"]["metrics"]["cvssMetricV31"][0][
+        "cvssData"
+    ]
     del cvss_data["privilegesRequired"]
 
     report = analyze_payload(payload)

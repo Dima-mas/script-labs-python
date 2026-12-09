@@ -4,7 +4,6 @@ from typing import Any
 import requests
 from dotenv import load_dotenv
 
-
 NVD_API_URL = "https://services.nvd.nist.gov/rest/json/cves/2.0"
 
 
@@ -18,7 +17,7 @@ def build_headers() -> dict[str, str]:
 
     headers = {
         "Accept": "application/json",
-        }
+    }
 
     api_key = os.getenv("NVD_API_KEY")
     # api_key = os.getenv("REAL_NVD_API_KEY")
@@ -31,11 +30,13 @@ def build_headers() -> dict[str, str]:
 def fetch_response(cve_id: str) -> Any:
     """Aquiring and decoding NVD API response for chosen CVE."""
     try:
-        response = requests.get(NVD_API_URL,
-                                params={"cveId": cve_id},
-                                headers=build_headers(),
-                                timeout=(3.05, 10),
-                                allow_redirects=False,)
+        response = requests.get(
+            NVD_API_URL,
+            params={"cveId": cve_id},
+            headers=build_headers(),
+            timeout=(3.05, 10),
+            allow_redirects=False,
+        )
         response.raise_for_status()
 
     except requests.exceptions.Timeout as e:
@@ -45,7 +46,7 @@ def fetch_response(cve_id: str) -> Any:
         raise NVDAPIError("API connection timeout") from e
 
     except requests.exceptions.HTTPError as e:
-        status_code = (e.response.status_code if e.response is not None else "Unknown")
+        status_code = e.response.status_code if e.response is not None else "Unknown"
         raise NVDAPIError(f"API HTTP error, status: {status_code}") from e
 
     except requests.exceptions.RequestException as e:
